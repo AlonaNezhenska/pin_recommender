@@ -71,6 +71,22 @@
   .mbar .fill { height: 100%; border-radius: 6px; }
   .mbar .val { text-align: right; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
   @media (max-width: 800px) { .compare, .metric-bars { grid-template-columns: 1fr; } }
+  @media (max-width: 700px) {
+    body { overflow-x: hidden; }
+    header { flex-wrap: wrap; gap: 6px; padding: 10px 14px; }
+    .logo { margin-right: auto; }
+    .search, .avatar { display: none; }
+    .nav-pill { padding: 8px 12px; font-size: 14px; white-space: nowrap; }
+    .model-switch { order: 5; width: 100%; }
+    body[data-tab="compare"] .model-switch { display: none !important; }
+    .model-switch button { flex: 1; }
+    .users { padding: 4px 14px 12px; }
+    .banner { margin: 0 14px 14px; gap: 12px; }
+    .metric-bars { margin: 0 14px 14px; }
+    h3.section { margin: 8px 14px 12px; font-size: 18px; }
+    .grid { gap: 12px; padding: 0 14px 30px; }
+    .compare { padding: 0 14px 30px; }
+  }
   footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 20px 30px; }
 </style>
 </head>
@@ -225,6 +241,7 @@ function render() {
   grid.className = "grid";
   document.getElementById("avatar").textContent = String(u.id).slice(-2);
   document.querySelectorAll(".nav-pill").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+  document.body.dataset.tab = state.tab;
   renderUsers(); renderModelSwitch(); renderBanner(); renderMetricBars();
   document.getElementById("model-switch").style.visibility = state.tab === "compare" ? "hidden" : "";
   document.getElementById("banner").style.display = state.tab === "compare" ? "none" : "";
