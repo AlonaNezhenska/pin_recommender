@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 252" width="900" height="252" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<rect width="900" height="252" fill="#ffffff"/>
+<text x="24.0" y="34.0" font-size="18" fill="#111111" font-weight="700" text-anchor="start">Test metrics, Pinterest-20</text>
+<text x="24.0" y="56.0" font-size="13" fill="#6b6b6b" font-weight="400" text-anchor="start">Each user's held out pin, scored once with the epoch picked on validation</text>
+<rect x="24" y="71" width="10" height="10" rx="2" fill="#b5b5b5"/>
+<text x="40.0" y="80.0" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start">Most popular pins</text>
+<rect x="168.2" y="71" width="10" height="10" rx="2" fill="#e8553f"/>
+<text x="184.2" y="80.0" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start">In-batch softmax + logQ</text>
+<rect x="352.0" y="71" width="10" height="10" rx="2" fill="#2f6bd0"/>
+<text x="368.0" y="80.0" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start">BPR, 4 random negatives</text>
+<text x="24.0" y="116.0" font-size="14" fill="#111111" font-weight="700" text-anchor="start">Recall@10</text>
+<text x="24.0" y="134.0" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start">all 9,916 pins</text>
+<line x1="24" y1="144" x2="24" y2="232" stroke="#e6e6e6"/>
+<path d="M24.0,148.0 H41.9 Q45.9,148.0 45.9,152.0 V164.0 Q45.9,168.0 41.9,168.0 H24.0 Z" fill="#b5b5b5"/>
+<text x="51.9" y="163.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">0.7%</text>
+<path d="M24.0,178.0 H228.0 Q232.0,178.0 232.0,182.0 V194.0 Q232.0,198.0 228.0,198.0 H24.0 Z" fill="#e8553f"/>
+<text x="238.0" y="193.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">6.5%</text>
+<path d="M24.0,208.0 H149.1 Q153.1,208.0 153.1,212.0 V224.0 Q153.1,228.0 149.1,228.0 H24.0 Z" fill="#2f6bd0"/>
+<text x="159.1" y="223.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">4.0%</text>
+<text x="338.0" y="116.0" font-size="14" fill="#111111" font-weight="700" text-anchor="start">HR@10</text>
+<text x="338.0" y="134.0" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start">1 vs 99 negatives</text>
+<line x1="338" y1="144" x2="338" y2="232" stroke="#e6e6e6"/>
+<path d="M338.0,148.0 H400.5 Q404.5,148.0 404.5,152.0 V164.0 Q404.5,168.0 400.5,168.0 H338.0 Z" fill="#b5b5b5"/>
+<text x="410.5" y="163.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">27.5%</text>
+<path d="M338.0,178.0 H542.0 Q546.0,178.0 546.0,182.0 V194.0 Q546.0,198.0 542.0,198.0 H338.0 Z" fill="#e8553f"/>
+<text x="552.0" y="193.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">85.9%</text>
+<path d="M338.0,208.0 H535.0 Q539.0,208.0 539.0,212.0 V224.0 Q539.0,228.0 535.0,228.0 H338.0 Z" fill="#2f6bd0"/>
+<text x="545.0" y="223.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">83.0%</text>
+<text x="652.0" y="116.0" font-size="14" fill="#111111" font-weight="700" text-anchor="start">NDCG@10</text>
+<text x="652.0" y="134.0" font-size="12" fill="#6b6b6b" font-weight="400" text-anchor="start">1 vs 99 negatives</text>
+<line x1="652" y1="144" x2="652" y2="232" stroke="#e6e6e6"/>
+<path d="M652.0,148.0 H701.6 Q705.6,148.0 705.6,152.0 V164.0 Q705.6,168.0 701.6,168.0 H652.0 Z" fill="#b5b5b5"/>
+<text x="711.6" y="163.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">0.141</text>
+<path d="M652.0,178.0 H856.0 Q860.0,178.0 860.0,182.0 V194.0 Q860.0,198.0 856.0,198.0 H652.0 Z" fill="#e8553f"/>
+<text x="866.0" y="193.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">0.547</text>
+<path d="M652.0,208.0 H837.6 Q841.6,208.0 841.6,212.0 V224.0 Q841.6,228.0 837.6,228.0 H652.0 Z" fill="#2f6bd0"/>
+<text x="847.6" y="223.0" font-size="13" fill="#111111" font-weight="600" text-anchor="start">0.499</text>
+</svg>

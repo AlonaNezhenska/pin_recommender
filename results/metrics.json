@@ -1,0 +1,56 @@
+{
+  "popularity_baseline": {
+    "HR@10": 0.2745574116706848,
+    "NDCG@10": 0.14114996790885925,
+    "Recall@10": 0.006867559388986537
+  },
+  "two_tower": {
+    "HR@10": 0.8592965602874756,
+    "NDCG@10": 0.5472404360771179,
+    "Recall@10": 0.06519651367169804
+  },
+  "best_epoch": 3,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 6.5978,
+      "val_Recall@10": 0.0677,
+      "seconds": 45.6
+    },
+    {
+      "epoch": 2,
+      "loss": 5.4165,
+      "val_Recall@10": 0.0838,
+      "seconds": 42.1
+    },
+    {
+      "epoch": 3,
+      "loss": 5.0288,
+      "val_Recall@10": 0.0851,
+      "seconds": 42.8
+    },
+    {
+      "epoch": 4,
+      "loss": 4.7054,
+      "val_Recall@10": 0.0826,
+      "seconds": 47.7
+    },
+    {
+      "epoch": 5,
+      "loss": 4.484,
+      "val_Recall@10": 0.0787,
+      "seconds": 51.3
+    }
+  ],
+  "args": {
+    "epochs": 15,
+    "patience": 2,
+    "batch": 2048,
+    "dim": 64,
+    "lr": 0.003,
+    "temperature": 0.05,
+    "seed": 0,
+    "loss": "softmax",
+    "neg": 4
+  }
+}

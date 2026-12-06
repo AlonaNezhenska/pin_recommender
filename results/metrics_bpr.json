@@ -1,0 +1,68 @@
+{
+  "popularity_baseline": {
+    "HR@10": 0.2745574116706848,
+    "NDCG@10": 0.14114996790885925,
+    "Recall@10": 0.006867559388986537
+  },
+  "two_tower": {
+    "HR@10": 0.8303042650222778,
+    "NDCG@10": 0.4989030063152313,
+    "Recall@10": 0.04048054795513436
+  },
+  "best_epoch": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.3595,
+      "val_Recall@10": 0.0274,
+      "seconds": 39.4
+    },
+    {
+      "epoch": 2,
+      "loss": 0.1353,
+      "val_Recall@10": 0.0449,
+      "seconds": 40.7
+    },
+    {
+      "epoch": 3,
+      "loss": 0.0944,
+      "val_Recall@10": 0.0514,
+      "seconds": 39.4
+    },
+    {
+      "epoch": 4,
+      "loss": 0.0751,
+      "val_Recall@10": 0.0514,
+      "seconds": 44.0
+    },
+    {
+      "epoch": 5,
+      "loss": 0.064,
+      "val_Recall@10": 0.0528,
+      "seconds": 45.6
+    },
+    {
+      "epoch": 6,
+      "loss": 0.0563,
+      "val_Recall@10": 0.0499,
+      "seconds": 40.1
+    },
+    {
+      "epoch": 7,
+      "loss": 0.051,
+      "val_Recall@10": 0.0527,
+      "seconds": 37.1
+    }
+  ],
+  "args": {
+    "epochs": 15,
+    "patience": 2,
+    "batch": 2048,
+    "dim": 64,
+    "lr": 0.003,
+    "temperature": 0.05,
+    "seed": 0,
+    "loss": "bpr",
+    "neg": 4
+  }
+}

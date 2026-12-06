@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moodgrid · two-tower pin recommender demo</title>
+<style>
+  :root {
+    --accent: #e8553f; --accent-dark: #c9412d; --ink: #111; --muted: #6b6b6b;
+    --chip: #efefef; --bg: #fff; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { position: sticky; top: 0; z-index: 10; background: #fff; display: flex; align-items: center; gap: 12px; padding: 12px 20px; }
+  .logo { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 20px; letter-spacing: -0.5px; }
+  .logo-mark { width: 32px; height: 32px; border-radius: 10px; background: var(--accent); display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 6px; }
+  .logo-mark span { background: #fff; border-radius: 3px; }
+  .logo-mark span:nth-child(1) { grid-row: span 2; }
+  .nav-pill { border: 0; background: none; padding: 12px 16px; border-radius: 24px; font-weight: 600; font-size: 15px; cursor: pointer; }
+  .nav-pill.active { background: var(--ink); color: #fff; }
+  .search { flex: 1; background: var(--chip); border-radius: 24px; padding: 12px 18px; color: var(--muted); font-size: 15px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #3d5a80; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+  .users { scrollbar-width: none; display: flex; gap: 8px; overflow-x: auto; padding: 4px 20px 14px; }
+  .users button { flex: none; border: 0; background: var(--chip); padding: 10px 16px; border-radius: 20px; font-weight: 600; cursor: pointer; }
+  .users button.active { background: var(--ink); color: #fff; }
+  .banner { margin: 0 20px 16px; padding: 14px 18px; border-radius: var(--radius); background: #faf3ef; font-size: 14px; line-height: 1.5; display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .stat b { font-size: 18px; display: block; }
+  .stat { color: var(--muted); }
+  .stat b { color: var(--ink); }
+  .grid { display: flex; gap: 16px; align-items: flex-start; padding: 0 20px 40px; }
+  .col { flex: 1; min-width: 0; }
+  .pin { margin-bottom: 16px; cursor: zoom-in; }
+  .pin .img { position: relative; border-radius: var(--radius); overflow: hidden; background: #eee; }
+  .pin img { display: block; width: 100%; height: auto; transition: filter .15s; }
+  .pin .overlay { position: absolute; inset: 0; background: rgba(0,0,0,.35); opacity: 0; transition: opacity .15s; display: flex; flex-direction: column; justify-content: space-between; padding: 12px; }
+  .pin:hover .overlay { opacity: 1; }
+  .save { align-self: flex-end; background: var(--accent); color: #fff; border: 0; border-radius: 24px; padding: 12px 16px; font-weight: 700; cursor: pointer; }
+  .save:hover { background: var(--accent-dark); }
+  .save.saved { background: var(--ink); }
+  .score { align-self: flex-start; background: rgba(255,255,255,.92); border-radius: 16px; padding: 6px 10px; font-size: 12px; font-weight: 700; }
+  .badge { position: absolute; top: 10px; left: 10px; background: #2a9d8f; color: #fff; font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 14px; }
+  .meta { padding: 8px 4px 0; font-size: 13px; font-weight: 600; }
+  .meta small { display: block; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; z-index: 20; overflow-y: auto; padding: 40px 20px; }
+  .modal.open { display: block; }
+  .sheet { max-width: 1016px; margin: 0 auto; background: #fff; border-radius: 32px; padding: 24px; }
+  .sheet-top { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+  .sheet-top img { width: 320px; max-width: 100%; border-radius: 20px; }
+  .sheet-top h2 { margin: 8px 0; font-size: 28px; }
+  .sheet-top p { color: var(--muted); line-height: 1.5; max-width: 520px; }
+  .close { float: right; border: 0; background: var(--chip); width: 44px; height: 44px; border-radius: 50%; font-size: 20px; cursor: pointer; }
+  h3.section { margin: 8px 20px 14px; font-size: 20px; }
+  .sheet h3.section { margin: 8px 0 14px; }
+  .sheet .grid { padding: 0; }
+  .model-switch { display: flex; background: var(--chip); border-radius: 24px; padding: 4px; gap: 2px; }
+  .model-switch button { border: 0; background: none; padding: 8px 14px; border-radius: 20px; font-weight: 600; font-size: 13px; cursor: pointer; color: var(--muted); }
+  .model-switch button.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 0 20px 40px; }
+  .lane { background: #fafafa; border-radius: 24px; padding: 18px; }
+  .lane h4 { margin: 0 0 4px; font-size: 18px; }
+  .lane .sub { color: var(--muted); font-size: 13px; margin-bottom: 14px; }
+  .lane .grid { padding: 0; gap: 10px; }
+  .lane .pin { margin-bottom: 10px; }
+  .lane .meta { font-size: 12px; }
+  .shared { position: absolute; bottom: 10px; left: 10px; background: rgba(17,17,17,.82); color: #fff; font-size: 11px; font-weight: 700; padding: 5px 9px; border-radius: 12px; }
+  .metric-bars { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 0 20px 18px; }
+  .mbar { background: #fafafa; border-radius: 18px; padding: 14px 16px; font-size: 13px; color: var(--muted); }
+  .mbar b { color: var(--ink); font-size: 14px; display: block; margin-bottom: 10px; }
+  .mbar .row { display: grid; grid-template-columns: 118px 1fr 50px; align-items: center; gap: 8px; margin: 6px 0; }
+  .mbar .track { background: #ececec; border-radius: 6px; height: 10px; overflow: hidden; }
+  .mbar .fill { height: 100%; border-radius: 6px; }
+  .mbar .val { text-align: right; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 800px) { .compare, .metric-bars { grid-template-columns: 1fr; } }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 0 20px 30px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="logo-mark"><span></span><span></span><span></span></div>moodgrid</div>
+  <button class="nav-pill active" data-tab="recs">For you</button>
+  <button class="nav-pill" data-tab="history">Your saves</button>
+  <button class="nav-pill" data-tab="compare">Compare models</button>
+  <div class="search">Search ideas (demo)</div>
+  <div class="model-switch" id="model-switch"></div>
+  <div class="avatar" id="avatar">U</div>
+</header>
+
+<div class="users" id="users"></div>
+<div class="banner" id="banner"></div>
+<div class="metric-bars" id="metric-bars"></div>
+<h3 class="section" id="section-title"></h3>
+<div class="grid" id="grid"></div>
+<footer>Recommendations come from PyTorch two-tower models (in-batch softmax and BPR) trained on the public Pinterest-20 interaction dataset. That dataset has pin IDs but no images, so every picture here is a placeholder photo seeded by the pin ID.</footer>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script src="data.js"></script>
+<script>
+const D = window.DEMO;
+const MODEL_KEYS = Object.keys(D.models);
+const COLORS = { softmax: "#e8553f", bpr: "#2f6bd0", popularity: "#b8b8b8" };
+const heldOutRank = (u, m = "softmax") => { const i = u.recs[m].findIndex(r => r.pin === u.heldOut); return i < 0 ? 999 : i; };
+D.users.sort((a, b) => heldOutRank(a) - heldOutRank(b)); // show the best examples first
+const state = { user: D.users[0], tab: "recs", model: "softmax", saved: new Set() };
+const recsOf = u => u.recs[state.model];
+
+// deterministic "random" so each pin always gets the same image shape and colour
+const h = n => { let x = Math.imul(n + 1, 2654435761) >>> 0; x ^= x >>> 15; return x >>> 0; };
+const hue = pin => h(pin + 101) % 360;
+const height = pin => [300, 360, 420, 480, 540, 330, 390][h(pin) % 7];
+const img = (pin, w = 236) => `https://picsum.photos/seed/pin${pin}/${w}/${Math.round(height(pin) * w / 236)}`;
+
+function card(pin, opts = {}) {
+  const el = document.createElement("div");
+  el.className = "pin";
+  const saved = state.saved.has(pin);
+  el.innerHTML = `
+    <div class="img" style="background:hsl(${hue(pin)} 45% 86%)">
+      <img loading="lazy" src="${img(pin)}" width="236" height="${height(pin)}" alt="" onerror="this.style.visibility='hidden'">
+      ${opts.heldOut ? '<div class="badge">Held out pin found</div>' : ""}
+      <div class="overlay">
+        <button class="save ${saved ? "saved" : ""}">${saved ? "Saved" : "Save"}</button>
+        ${opts.score != null ? `<span class="score">match ${(opts.score * 100).toFixed(0)}%</span>` : "<span></span>"}
+      </div>
+    </div>
+    <div class="meta">Pin #${pin}<small>${opts.rank ? "rank " + opts.rank + " for you" : "&nbsp;"}</small></div>`;
+  el.querySelector(".save").onclick = e => {
+    e.stopPropagation();
+    state.saved.has(pin) ? state.saved.delete(pin) : state.saved.add(pin);
+    const b = e.currentTarget; b.classList.toggle("saved"); b.textContent = state.saved.has(pin) ? "Saved" : "Save";
+  };
+  el.onclick = () => openPin(pin, opts);
+  return el;
+}
+
+function masonry(grid, pins, make, cols) {
+  const n = cols || Math.max(2, Math.floor((grid.clientWidth + 16) / 252));
+  grid.innerHTML = "";
+  const columns = Array.from({ length: n }, () => { const c = document.createElement("div"); c.className = "col"; grid.appendChild(c); return { el: c, h: 0 }; });
+  pins.forEach((p, i) => {
+    const col = columns.reduce((a, b) => (b.h < a.h ? b : a));
+    col.el.appendChild(make(p, i));
+    col.h += height(p) + 60;
+  });
+}
+
+function renderUsers() {
+  const box = document.getElementById("users");
+  box.innerHTML = "";
+  D.users.forEach(u => {
+    const b = document.createElement("button");
+    b.textContent = "User " + u.id;
+    b.className = u === state.user ? "active" : "";
+    b.onclick = () => { state.user = u; render(); };
+    box.appendChild(b);
+  });
+}
+
+function renderBanner() {
+  const t = D.models[state.model].metrics, p = D.baseline, u = state.user;
+  const rank = recsOf(u).findIndex(r => r.pin === u.heldOut);
+  const found = rank >= 0 && rank < 10;
+  document.getElementById("banner").innerHTML = `
+    <div class="stat"><b>${(t["Recall@10"] * 100).toFixed(1)}%</b>Recall@10, all ${D.nItems.toLocaleString()} pins</div>
+    <div class="stat"><b>${(p["Recall@10"] * 100).toFixed(1)}%</b>Popularity baseline</div>
+    <div class="stat"><b>${(t["HR@10"] * 100).toFixed(1)}%</b>HR@10, 1 vs 99 negatives</div>
+    <div style="flex:1;min-width:240px">${D.models[state.model].label}: user ${u.id}'s held out pin #${u.heldOut} was
+      ${found ? `found at rank <b>${rank + 1}</b>. It has a green badge below.` : rank >= 0 ? `ranked ${rank + 1}, ${rank < 15 ? "just " : ""}outside the top 10.` : "not in the top 30. Not every guess lands, and that is what the metric measures."}</div>`;
+}
+
+function renderModelSwitch() {
+  const box = document.getElementById("model-switch");
+  box.style.display = MODEL_KEYS.length > 1 ? "" : "none";
+  box.innerHTML = "";
+  MODEL_KEYS.forEach(k => {
+    const b = document.createElement("button");
+    b.textContent = D.models[k].label;
+    b.className = k === state.model ? "active" : "";
+    b.onclick = () => { state.model = k; render(); };
+    box.appendChild(b);
+  });
+}
+
+function renderMetricBars() {
+  const box = document.getElementById("metric-bars");
+  box.style.display = state.tab === "compare" ? "" : "none";
+  if (state.tab !== "compare") return;
+  const rows = [...MODEL_KEYS.map(k => [D.models[k].label, D.models[k].metrics, COLORS[k]]), ["Most popular", D.baseline, COLORS.popularity]];
+  const metric = (name, key, fmt) => {
+    const max = Math.max(...rows.map(r => r[1][key]));
+    return `<div class="mbar"><b>${name}</b>${rows.map(([label, m, c]) => `
+      <div class="row"><span>${label}</span><div class="track"><div class="fill" style="width:${(m[key] / max * 100).toFixed(1)}%;background:${c}"></div></div><span class="val">${fmt(m[key])}</span></div>`).join("")}</div>`;
+  };
+  const pct = v => (v * 100).toFixed(1) + "%";
+  box.innerHTML = metric(`Recall@10, all ${D.nItems.toLocaleString()} pins`, "Recall@10", pct) +
+    metric("HR@10, 1 vs 99 negatives", "HR@10", pct) + metric("NDCG@10, 1 vs 99 negatives", "NDCG@10", v => v.toFixed(3));
+}
+
+function renderCompare(grid) {
+  const u = state.user;
+  const tops = Object.fromEntries(MODEL_KEYS.map(k => [k, u.recs[k].slice(0, 10).map(r => r.pin)]));
+  const sharedSet = new Set(MODEL_KEYS.length > 1 ? tops[MODEL_KEYS[0]].filter(p => MODEL_KEYS.every(k => tops[k].includes(p))) : []);
+  grid.className = "compare";
+  grid.innerHTML = "";
+  MODEL_KEYS.forEach(k => {
+    const lane = document.createElement("div");
+    lane.className = "lane";
+    const r = heldOutRank(u, k);
+    lane.innerHTML = `<h4><span style="color:${COLORS[k]}">●</span> ${D.models[k].label}</h4>
+      <div class="sub">Top 10 for user ${u.id}. Held out pin #${u.heldOut}: ${r < 30 ? "rank " + (r + 1) : "not in top 30"}.
+      ${sharedSet.size} of 10 pins are shared by both models.</div><div class="grid"></div>`;
+    grid.appendChild(lane);
+    const g = lane.querySelector(".grid");
+    masonry(g, tops[k], (p, i) => {
+      const el = card(p, { score: u.recs[k][i].score, rank: i + 1, heldOut: p === u.heldOut, model: k });
+      if (sharedSet.has(p)) el.querySelector(".img").insertAdjacentHTML("beforeend", '<div class="shared">In both</div>');
+      return el;
+    }, 3);
+  });
+}
+
+function render() {
+  const u = state.user;
+  let grid = document.getElementById("grid");
+  grid.className = "grid";
+  document.getElementById("avatar").textContent = String(u.id).slice(-2);
+  document.querySelectorAll(".nav-pill").forEach(b => b.classList.toggle("active", b.dataset.tab === state.tab));
+  renderUsers(); renderModelSwitch(); renderBanner(); renderMetricBars();
+  document.getElementById("model-switch").style.visibility = state.tab === "compare" ? "hidden" : "";
+  document.getElementById("banner").style.display = state.tab === "compare" ? "none" : "";
+  writeHash();
+  if (state.tab === "recs") {
+    const recs = recsOf(u);
+    document.getElementById("section-title").textContent = `Picked for you by the two-tower model (${D.models[state.model].label} loss)`;
+    masonry(grid, recs.map(r => r.pin), (p, i) => card(p, { score: recs[i].score, rank: i + 1, heldOut: p === u.heldOut }));
+  } else if (state.tab === "compare") {
+    document.getElementById("section-title").textContent = `Same user, two losses: user ${u.id}`;
+    renderCompare(grid);
+  } else {
+    document.getElementById("section-title").textContent = `Pins user ${u.id} saved (what the model learned from)`;
+    masonry(grid, u.history.slice().reverse(), p => card(p));
+  }
+}
+
+function openPin(pin, opts) {
+  const model = opts.model || state.model;
+  state.pin = pin; writeHash();
+  const sheet = document.getElementById("sheet");
+  sheet.innerHTML = `
+    <button class="close" aria-label="Close">×</button>
+    <div class="sheet-top">
+      <img src="${img(pin, 320)}" alt="" style="background:hsl(${hue(pin)} 45% 86%);min-height:${height(pin) * 320 / 236}px" onerror="this.removeAttribute('src')">
+      <div><h2>Pin #${pin}</h2>
+        <p>${opts.score != null ? `Cosine match with user ${state.user.id}: <b>${opts.score.toFixed(3)}</b>. ` : ""}
+        The pins below are its nearest neighbours in the ${D.models[model].label} pin tower's 64 dimension embedding space. Users who save this pin tend to save these too.</p></div>
+    </div>
+    <h3 class="section">More like this</h3>
+    <div class="grid" id="similar"></div>`;
+  sheet.querySelector(".close").onclick = closeModal;
+  document.getElementById("modal").classList.add("open");
+  masonry(sheet.querySelector("#similar"), D.similar[model][pin] || [], p => card(p, { model }));
+  document.getElementById("modal").scrollTop = 0;
+}
+function closeModal() { document.getElementById("modal").classList.remove("open"); state.pin = null; writeHash(); }
+
+// the view lives in the URL hash, e.g. index.html#user=4719&tab=compare or #model=bpr&pin=5559,
+// so any view can be linked to or screenshotted directly
+function writeHash() {
+  const h = new URLSearchParams({ user: state.user.id, tab: state.tab, model: state.model });
+  if (state.pin != null) h.set("pin", state.pin);
+  history.replaceState(null, "", "#" + h);
+}
+function readHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const u = D.users.find(x => String(x.id) === h.get("user"));
+  if (u) state.user = u;
+  if (["recs", "history", "compare"].includes(h.get("tab"))) state.tab = h.get("tab");
+  if (D.models[h.get("model")]) state.model = h.get("model");
+  return h.get("pin");
+}
+document.getElementById("modal").onclick = e => { if (e.target.id === "modal") closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+document.querySelectorAll(".nav-pill").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+const startPin = readHash();
+render();
+if (startPin != null) openPin(Number(startPin), {});
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(render, 150); });
+</script>
+</body>
+</html>
